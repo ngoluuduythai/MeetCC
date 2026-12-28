@@ -70,6 +70,8 @@ impl std::fmt::Debug for LiveTinyAsr {
 impl LiveTinyAsr {
     /// Load models from disk and start the worker.
     ///
+    /// Missing cache files are downloaded from `HuggingFace` first.
+    ///
     /// # Errors
     ///
     /// Returns [`AsrError`] when files are missing or `TinyASR` cannot parse them.
@@ -80,6 +82,7 @@ impl LiveTinyAsr {
         detect: LanguageDetectMode,
         preview_audio: &[f32],
     ) -> Result<Self, AsrError> {
+        cache.ensure_blocking(id)?;
         if !cache.is_ready(id) {
             return Err(AsrError::MissingModel(id.as_str().into()));
         }

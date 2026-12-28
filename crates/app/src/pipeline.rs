@@ -110,8 +110,8 @@ pub(crate) fn build_transcriber(
     } else {
         LanguageDetectMode::Fixed
     };
-    let engine = LiveTinyAsr::open(&cache, &id, language, detect, preview)
-        .context("open TinyASR (download models with `meetcc models download`)")?;
+    let engine =
+        LiveTinyAsr::open(&cache, &id, language, detect, preview).context("open TinyASR")?;
     Ok(Box::new(engine))
 }
 

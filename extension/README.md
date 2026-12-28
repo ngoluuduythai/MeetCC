@@ -4,7 +4,7 @@ Manifest V3 extension that captures audio from the active tab, streams 16 kHz mo
 
 ## Install (Chrome / Brave / Edge)
 
-1. Start the daemon: `meetcc daemon --mock-asr` (or without `--mock-asr` after `meetcc models download`).
+1. Start the daemon: `meetcc daemon --mock-asr` (or `meetcc daemon`; missing TinyASR models download automatically).
 2. Open `chrome://extensions`.
 3. Enable **Developer mode**.
 4. **Load unpacked** and select this `extension/` directory.

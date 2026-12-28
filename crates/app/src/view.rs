@@ -42,6 +42,7 @@ pub(crate) async fn run_live(asr_mode: AsrMode) -> anyhow::Result<()> {
 
     let mut source = CpalSource::open(cfg.audio.device.as_deref()).context("open microphone")?;
     let preview = peek_preview(&mut source)?;
+    println!("Preparing TinyASR model `{}`…", cfg.asr.model);
     let mut transcriber = build_transcriber(&cfg, &paths, asr_mode, &preview)?;
     // Feed the preview first so language detection has audio.
     for event in transcriber.push(&preview)? {

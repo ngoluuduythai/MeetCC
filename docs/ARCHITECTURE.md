@@ -59,6 +59,8 @@ WASAPI `IMMDeviceEnumerator` → default capture endpoint → `IAudioSessionMana
 - `silero_vad.onnx`
 - `tinylid.bin` for language ID when `auto_language` is set
 
+If those files are missing, the desktop app, daemon, and live caption path download the selected family from HuggingFace before recognition starts.
+
 Streaming uses `Session::push` / `finish`. After recording, `Transcription` can run a second full-context pass.
 
 ## LLM and OAuth
