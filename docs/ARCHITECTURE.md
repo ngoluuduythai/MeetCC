@@ -95,3 +95,7 @@ Consent stays first: a detected meeting shows Start / Dismiss. Manual Start / St
 - Clock, audio source, transcriber, command runner, and LLM provider are traits with fakes.
 - `meetcc-gui` tests cover `model.rs` state transitions and `worker.rs` event handling with a scripted probe and mock ASR. They do not open a window.
 - `meetcc smoke-test` is the end-to-end path used before release.
+
+## macOS packaging
+
+`scripts/package-macos-arm64.sh` builds the GUI and CLI for Apple Silicon, wraps them in `MeetCC.app` (`CFBundleIdentifier=com.github.ngoluuduythai.meetcc`, microphone usage string for local TinyASR captions), ad-hoc signs the bundle, and writes a UDZO `.dmg`. The matching GitHub Actions template is `docs/macos-release-workflow.yml`.
