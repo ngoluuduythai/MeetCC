@@ -51,8 +51,9 @@ sudo apt-get install -y libasound2-dev libpulse-dev pkg-config \
 
 cargo build --release
 ./target/release/meetcc init
-./target/release/meetcc models download --model en-ru-uk
 ```
+
+The desktop app, daemon, and live caption commands download the configured TinyASR family (`en-ru-uk` by default) on first run when the cache is empty.
 
 `meetcc init` writes:
 
@@ -61,7 +62,7 @@ cargo build --release
 
 ### Model download
 
-TinyASR models live on HuggingFace at [TelegramMessenger/TinyASR](https://huggingface.co/TelegramMessenger/TinyASR):
+TinyASR models live on HuggingFace at [TelegramMessenger/TinyASR](https://huggingface.co/TelegramMessenger/TinyASR). MeetCC downloads the selected family automatically when the app, daemon, or live captions start and the cache is empty. You can still prefetch a family:
 
 ```bash
 meetcc models download --model en-ru-uk   # models/en-ru-uk.tzf.gz

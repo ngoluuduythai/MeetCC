@@ -101,6 +101,38 @@ impl ModelCache {
         Ok(())
     }
 
+    /// Download the family model when any required cache file is missing.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`AsrError`] when the download or cache write fails.
+    pub async fn ensure(&self, id: &ModelId) -> Result<(), AsrError> {
+        if self.is_ready(id) {
+            return Ok(());
+        }
+        tracing::info!("TinyASR model `{}` is missing; downloading", id.as_str());
+        self.download(id).await
+    }
+
+    /// Blocking [`Self::ensure`] for sync call sites.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`AsrError`] when the download or cache write fails.
+    pub fn ensure_blocking(&self, id: &ModelId) -> Result<(), AsrError> {
+        if self.is_ready(id) {
+            return Ok(());
+        }
+        if let Ok(handle) = tokio::runtime::Handle::try_current() {
+            return tokio::task::block_in_place(|| handle.block_on(self.ensure(id)));
+        }
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .map_err(|err| AsrError::Download(err.to_string()))?;
+        runtime.block_on(self.ensure(id))
+    }
+
     async fn fetch_gz(&self, remote_name: &str, dest: &Path) -> Result<(), AsrError> {
         if dest.is_file() {
             return Ok(());
@@ -155,5 +187,28 @@ mod tests {
         let gz = encoder.finish().expect("gzip finish");
         let plain = gunzip_bytes(&gz).expect("gunzip");
         assert_eq!(plain, b"tinyasr");
+    }
+
+    #[tokio::test]
+    async fn ensure_skips_download_when_cache_is_ready() {
+        let root = std::env::temp_dir().join(format!(
+            "meetcc-model-cache-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .expect("clock")
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&root).expect("temp cache");
+        let cache = super::ModelCache::new(&root);
+        let id = ModelId::en_ru_uk();
+        std::fs::write(cache.asr_path(&id), b"asr").expect("asr");
+        std::fs::write(cache.vad_path(), b"vad").expect("vad");
+        std::fs::write(cache.lid_path(), b"lid").expect("lid");
+        cache.ensure(&id).await.expect("ready cache skips download");
+        cache
+            .ensure_blocking(&id)
+            .expect("blocking ensure skips download");
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

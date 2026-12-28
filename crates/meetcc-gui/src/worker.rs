@@ -371,6 +371,7 @@ fn run_worker(
     let transcript = Arc::new(Mutex::new(String::new()));
     let actions = load_actions(&options.paths)?;
     start_server(&runtime, &options, &captions, &transcript, &actions, events);
+    ensure_models_on_start(&runtime, &options, events);
     emit_startup(events, &options);
     let (probe, probe_is_platform) = take_probe(&mut options)?;
     let mut session = Session {
@@ -464,7 +465,12 @@ fn emit_startup(events: &Sender<WorkerEvent>, options: &WorkerOptions) {
         _ => ChatGptStatus::SignedOut,
     };
     let _ = events.send(WorkerEvent::ChatGpt(chatgpt));
-    let _ = events.send(WorkerEvent::Devices(list_input_devices()));
+    let devices = match options.probe {
+        ProbeSource::Platform => list_input_devices(),
+        #[cfg(test)]
+        ProbeSource::Scripted(_) => Vec::new(),
+    };
+    let _ = events.send(WorkerEvent::Devices(devices));
 }
 
 fn take_probe(options: &mut WorkerOptions) -> anyhow::Result<(Box<dyn MeetingProbe>, bool)> {
@@ -513,7 +519,7 @@ fn handle_command(
         WorkerCommand::DownloadModels => download_models(runtime, session, events),
         WorkerCommand::SignInChatGpt => sign_in(runtime, session, events),
         WorkerCommand::SignOutChatGpt => sign_out(session, events),
-        WorkerCommand::ApplySettings(patch) => apply_settings(session, *patch, events),
+        WorkerCommand::ApplySettings(patch) => apply_settings(runtime, session, *patch, events),
         WorkerCommand::Shutdown => {}
     }
 }
@@ -948,12 +954,52 @@ fn download_models(
     session: &Session,
     events: &Sender<WorkerEvent>,
 ) {
+    download_models_for(
+        runtime,
+        &session.options.paths.models_dir,
+        &session.options.config.asr.model,
+        events,
+    );
+}
+
+fn ensure_models_on_start(
+    runtime: &tokio::runtime::Runtime,
+    options: &WorkerOptions,
+    events: &Sender<WorkerEvent>,
+) {
+    if options.asr == AsrBackend::Mock || options.config.asr.mock {
+        return;
+    }
+    download_models_for(
+        runtime,
+        &options.paths.models_dir,
+        &options.config.asr.model,
+        events,
+    );
+}
+
+fn download_models_for(
+    runtime: &tokio::runtime::Runtime,
+    models_dir: &std::path::Path,
+    model: &str,
+    events: &Sender<WorkerEvent>,
+) {
+    let cache = ModelCache::new(models_dir);
+    let id = ModelId::parse(model);
+    if cache.is_ready(&id) {
+        let _ = events.send(WorkerEvent::Models(ModelStatus::Ready));
+        return;
+    }
     let _ = events.send(WorkerEvent::Models(ModelStatus::Downloading));
-    let cache = ModelCache::new(&session.options.paths.models_dir);
-    let id = ModelId::parse(&session.options.config.asr.model);
-    match runtime.block_on(cache.download(&id)) {
+    let _ = events.send(WorkerEvent::Notice(format!(
+        "Downloading TinyASR model `{model}`…"
+    )));
+    match runtime.block_on(cache.ensure(&id)) {
         Ok(()) => {
             let _ = events.send(WorkerEvent::Models(ModelStatus::Ready));
+            let _ = events.send(WorkerEvent::Notice(format!(
+                "TinyASR model `{model}` is ready"
+            )));
         }
         Err(err) => {
             let _ = events.send(WorkerEvent::Models(ModelStatus::Missing));
@@ -984,7 +1030,12 @@ fn sign_out(session: &Session, events: &Sender<WorkerEvent>) {
     let _ = events.send(WorkerEvent::ChatGpt(ChatGptStatus::SignedOut));
 }
 
-fn apply_settings(session: &mut Session, patch: SettingsPatch, events: &Sender<WorkerEvent>) {
+fn apply_settings(
+    runtime: &tokio::runtime::Runtime,
+    session: &mut Session,
+    patch: SettingsPatch,
+    events: &Sender<WorkerEvent>,
+) {
     session.options.config.llm.provider = patch.provider;
     session.options.config.llm.model = patch.model;
     session.options.config.llm.openai_compat_base_url = patch.openai_compat_base_url;
@@ -1017,6 +1068,7 @@ fn apply_settings(session: &mut Session, patch: SettingsPatch, events: &Sender<W
         }
     }
     let _ = events.send(WorkerEvent::Notice("Settings saved".into()));
+    ensure_models_on_start(runtime, &session.options, events);
 }
 
 fn load_actions(paths: &GuiPaths) -> anyhow::Result<ActionsFile> {
