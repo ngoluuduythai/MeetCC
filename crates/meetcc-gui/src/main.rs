@@ -644,10 +644,14 @@ fn open_folder(path: &std::path::Path) {
 }
 
 fn main() -> eframe::Result {
+    let icon =
+        eframe::icon_data::from_png_bytes(include_bytes!("../../../assets/meetcc-logo-256.png"))
+            .expect("MeetCC window icon PNG");
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([920.0, 780.0])
-            .with_min_inner_size([640.0, 520.0]),
+            .with_min_inner_size([640.0, 520.0])
+            .with_icon(icon),
         ..Default::default()
     };
     eframe::run_native("MeetCC", options, Box::new(|cc| Ok(Box::new(App::new(cc)))))

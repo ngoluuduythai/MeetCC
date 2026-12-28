@@ -174,7 +174,7 @@ scripts/package-macos-arm64.sh          # version from Cargo.toml
 scripts/package-macos-arm64.sh 0.1.0    # explicit version
 ```
 
-The script builds `meetcc-gui` and `meetcc`, creates `dist/MeetCC.app`, ad-hoc signs it, and writes `dist/MeetCC-v<version>-macos-arm64.dmg` plus `dist/SHA256SUMS.txt`.
+The script builds `meetcc-gui` and `meetcc`, creates `dist/MeetCC.app` with `assets/AppIcon.icns`, ad-hoc signs it, and writes `dist/MeetCC-v<version>-macos-arm64.dmg` plus `dist/SHA256SUMS.txt`. Rebuild icons with `python3 scripts/generate-icons.py` after changing the logo renderer.
 
 The GitHub Actions template lives at [docs/macos-release-workflow.yml](docs/macos-release-workflow.yml). Copy it to `.github/workflows/macos-release.yml` after the first push if the token used for that push does not include the `workflow` scope.
 

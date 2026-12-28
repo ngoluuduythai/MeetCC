@@ -1,6 +1,6 @@
 //! macOS meeting probe.
 //!
-//! Unified-log streaming runs on a background thread (never the AppKit main
+//! Unified-log streaming runs on a background thread (never the `AppKit` main
 //! thread) to avoid the CPU spike described in `AppFlowy` #8801. `CoreAudio` input
 //! activity and the frontmost app are polled as additional signals.
 
@@ -92,7 +92,7 @@ impl MacosProbe {
 impl MeetingProbe for MacosProbe {
     fn observe(&mut self) -> Result<Observation, DetectorError> {
         let frontmost = frontmost_app();
-        let log_active = self.input_active.lock().map(|g| *g).unwrap_or(false);
+        let log_active = self.input_active.lock().is_ok_and(|g| *g);
         let bundle = self.last_bundle.lock().ok().and_then(|g| g.clone());
         let coreaudio_active = default_input_running();
 
@@ -159,6 +159,5 @@ fn default_input_running() -> bool {
             "ioreg -c IOAudioEngine -r -d 1 | grep -q IOAudioEngineState",
         ])
         .status()
-        .map(|status| status.success())
-        .unwrap_or(false)
+        .is_ok_and(|status| status.success())
 }
