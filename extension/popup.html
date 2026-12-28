@@ -22,10 +22,24 @@
         margin-top: 8px;
         color: #334;
       }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .brand img {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+      }
     </style>
   </head>
   <body>
-    <strong>MeetCC live captions</strong>
+    <div class="brand">
+      <img src="icons/icon48.png" alt="" />
+      <strong>MeetCC live captions</strong>
+    </div>
     <label>
       Daemon port
       <input id="port" type="number" value="17890" />

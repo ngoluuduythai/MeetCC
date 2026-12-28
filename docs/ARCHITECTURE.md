@@ -98,4 +98,4 @@ Consent stays first: a detected meeting shows Start / Dismiss. Manual Start / St
 
 ## macOS packaging
 
-`scripts/package-macos-arm64.sh` builds the GUI and CLI for Apple Silicon, wraps them in `MeetCC.app` (`CFBundleIdentifier=com.github.ngoluuduythai.meetcc`, microphone usage string for local TinyASR captions), ad-hoc signs the bundle, and writes a UDZO `.dmg`. The matching GitHub Actions template is `docs/macos-release-workflow.yml`.
+`scripts/package-macos-arm64.sh` builds the GUI and CLI for Apple Silicon, wraps them in `MeetCC.app` (`CFBundleIdentifier=com.github.ngoluuduythai.meetcc`, `CFBundleIconFile=AppIcon`, microphone usage string for local TinyASR captions), ad-hoc signs the bundle, and writes a UDZO `.dmg`. The matching GitHub Actions template is `docs/macos-release-workflow.yml`.

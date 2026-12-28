@@ -50,8 +50,13 @@ fi
 
 GUI_BIN="$BIN_DIR/meetcc-gui"
 CLI_BIN="$BIN_DIR/meetcc"
+ICON_ICNS="$ROOT/assets/AppIcon.icns"
 if [[ ! -x "$GUI_BIN" || ! -x "$CLI_BIN" ]]; then
   echo "Release binaries were not produced in $BIN_DIR" >&2
+  exit 1
+fi
+if [[ ! -f "$ICON_ICNS" ]]; then
+  echo "Missing app icon: $ICON_ICNS" >&2
   exit 1
 fi
 
@@ -69,6 +74,7 @@ cp "$CLI_BIN" "$APP/Contents/MacOS/meetcc"
 chmod 755 "$APP/Contents/MacOS/meetcc-gui" "$APP/Contents/MacOS/meetcc"
 cp "$ROOT/LICENSE" "$APP/Contents/Resources/LICENSE"
 cp "$ROOT/README.md" "$APP/Contents/Resources/README.md"
+cp "$ICON_ICNS" "$APP/Contents/Resources/AppIcon.icns"
 
 cat > "$APP/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -87,6 +93,8 @@ cat > "$APP/Contents/Info.plist" <<EOF
   <string>${VERSION}</string>
   <key>CFBundleExecutable</key>
   <string>meetcc-gui</string>
+  <key>CFBundleIconFile</key>
+  <string>AppIcon</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>LSMinimumSystemVersion</key>
