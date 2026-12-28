@@ -1,0 +1,41 @@
+[package]
+name = "meetcc-gui"
+description = "Native MeetCC desktop GUI: meeting detection, live captions, and post-CC actions."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "meetcc-gui"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+axum.workspace = true
+chrono.workspace = true
+cpal.workspace = true
+directories.workspace = true
+eframe.workspace = true
+futures-util.workspace = true
+hound.workspace = true
+meetcc-actions.workspace = true
+meetcc-asr.workspace = true
+meetcc-audio.workspace = true
+meetcc-core.workspace = true
+meetcc-detector.workspace = true
+meetcc-llm.workspace = true
+rfd.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

@@ -15,6 +15,16 @@ pub struct OpenAiKeyProvider {
 }
 
 impl OpenAiKeyProvider {
+    /// Construct a provider from an explicit API key.
+    #[must_use]
+    pub fn new(api_key: impl Into<String>, model: &str) -> Self {
+        Self {
+            api_key: api_key.into(),
+            model: model.to_string(),
+            http: reqwest::Client::new(),
+        }
+    }
+
     /// Read `OPENAI_API_KEY`.
     ///
     /// # Errors
@@ -23,11 +33,7 @@ impl OpenAiKeyProvider {
     pub fn from_env(model: &str) -> Result<Self, LlmError> {
         let api_key = std::env::var("OPENAI_API_KEY")
             .map_err(|_| LlmError::MissingCredential("OPENAI_API_KEY".into()))?;
-        Ok(Self {
-            api_key,
-            model: model.to_string(),
-            http: reqwest::Client::new(),
-        })
+        Ok(Self::new(api_key, model))
     }
 }
 

@@ -8,6 +8,7 @@ members = [
     "crates/llm",
     "crates/actions",
     "crates/app",
+    "crates/meetcc-gui",
 ]
 default-members = ["crates/app"]
 
@@ -58,6 +59,8 @@ jsonwebtoken = "9"
 tempfile = "3"
 http-body-util = "0.1"
 tower = { version = "0.5", features = ["util"] }
+eframe = "0.32"
+rfd = "0.15"
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "warn"

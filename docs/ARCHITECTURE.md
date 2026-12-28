@@ -78,8 +78,20 @@ Claude: Messages API or local `claude` CLI. No Claude.ai OAuth.
 
 `axum` binds loopback. The browser extension and any overlay connect to `/v1/stream`. Binary frames are little-endian `f32` (preferred) or i16 PCM. `POST /v1/actions/run` executes configured actions on a transcript.
 
+## Desktop GUI (`meetcc-gui`)
+
+The native window is a separate binary so the CLI/daemon stays intact. Layout follows a single-window `eframe` app:
+
+- `theme.rs` owns the dark slate palette and 4 px control radius.
+- `model.rs` holds UI state, validation, and caption formatting. These functions are unit-tested without a display server.
+- `worker.rs` runs detection, recording, TinyASR, the local API, and post-CC actions on a background thread. The UI talks to it over `std::sync::mpsc` channels.
+- `main.rs` is the `eframe::App` and never blocks on ASR, OAuth, or LLM calls.
+
+Consent stays first: a detected meeting shows Start / Dismiss. Manual Start / Stop Recording is always available. The worker also serves `ws://127.0.0.1:17890/v1/stream` for the browser extension.
+
 ## Testing
 
 - Unit tests live in modules; detector/app integration tests live in `tests/`.
 - Clock, audio source, transcriber, command runner, and LLM provider are traits with fakes.
+- `meetcc-gui` tests cover `model.rs` state transitions and `worker.rs` event handling with a scripted probe and mock ASR. They do not open a window.
 - `meetcc smoke-test` is the end-to-end path used before release.

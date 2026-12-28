@@ -35,16 +35,19 @@ Workspace crates (BeautifulRust layout):
 | `meetcc-llm` | ChatGPT OAuth, OpenAI, Ollama-compatible, Claude API/CLI, mock |
 | `meetcc-actions` | `actions.toml` engine |
 | `meetcc` | Daemon, CLI, local API |
+| `meetcc-gui` | Native desktop GUI (`eframe` / `egui`) |
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the detection timers, consent flow, and streaming protocol.
 
 ## Setup
 
-Requirements: Rust 1.85+, a C toolchain, and (on Linux) ALSA/Pulse development packages.
+Requirements: Rust 1.85+, a C toolchain, and (on Linux) ALSA/Pulse development packages. The desktop GUI also needs X11/Wayland, OpenGL, and GTK development packages for native file dialogs.
 
 ```bash
 # Debian/Ubuntu
-sudo apt-get install -y libasound2-dev libpulse-dev pkg-config
+sudo apt-get install -y libasound2-dev libpulse-dev pkg-config \
+  libxkbcommon-dev libwayland-dev libxcursor-dev libxi-dev libxrandr-dev \
+  libgl1-mesa-dev libegl1-mesa-dev libgtk-3-dev
 
 cargo build --release
 ./target/release/meetcc init
@@ -76,7 +79,10 @@ meetcc live                   # terminal live captions from the microphone
 meetcc detect                 # one detector poll
 meetcc transcribe meeting.wav
 meetcc smoke-test             # synthetic audio → CC → mock LLM → Markdown
+cargo run -p meetcc-gui       # native desktop GUI
 ```
+
+The desktop window shows detector status, a consent-first Start/Dismiss banner, live captions, post-CC actions, and a collapsible Settings panel for providers, TinyASR models, audio devices, and the notes folder. The CLI/daemon binary is unchanged.
 
 Meeting detection is **consent-first**: the daemon prints `Meeting detected — start recording & CC?` and waits. Set `detector.auto_start = "automatic"` in `config.toml` to skip the prompt.
 
