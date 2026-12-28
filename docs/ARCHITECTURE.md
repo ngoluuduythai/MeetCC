@@ -59,6 +59,8 @@ WASAPI `IMMDeviceEnumerator` → default capture endpoint → `IAudioSessionMana
 - `silero_vad.onnx`
 - `tinylid.bin` for language ID when `auto_language` is set
 
+If those files are missing, the desktop app, daemon, and live caption path download the selected family from HuggingFace before recognition starts.
+
 Streaming uses `Session::push` / `finish`. After recording, `Transcription` can run a second full-context pass.
 
 ## LLM and OAuth
@@ -98,4 +100,4 @@ Consent stays first: a detected meeting shows Start / Dismiss. Manual Start / St
 
 ## macOS packaging
 
-`scripts/package-macos-arm64.sh` builds the GUI and CLI for Apple Silicon, wraps them in `MeetCC.app` (`CFBundleIdentifier=com.github.ngoluuduythai.meetcc`, microphone usage string for local TinyASR captions), ad-hoc signs the bundle, and writes a UDZO `.dmg`. The matching GitHub Actions template is `docs/macos-release-workflow.yml`.
+`scripts/package-macos-arm64.sh` builds the GUI and CLI for Apple Silicon, wraps them in `MeetCC.app` (`CFBundleIdentifier=com.github.ngoluuduythai.meetcc`, `CFBundleIconFile=AppIcon`, microphone usage string for local TinyASR captions), ad-hoc signs the bundle, and writes a UDZO `.dmg`. The matching GitHub Actions template is `docs/macos-release-workflow.yml`.

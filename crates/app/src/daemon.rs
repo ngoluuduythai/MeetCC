@@ -8,7 +8,7 @@ use anyhow::Context;
 use meetcc_actions::{
     run_triggered, ActionContext, ActionTrigger, ActionsFile, DEFAULT_ACTIONS_TOML,
 };
-use meetcc_asr::MockTranscriber;
+use meetcc_asr::{MockTranscriber, ModelCache, ModelId};
 use meetcc_audio::{AudioSource, CpalSource, WavRecorder};
 use meetcc_core::{AppConfig, SystemClock, TranscriptEvent};
 use meetcc_detector::{platform_probe, AppCatalog, DetectorMachine, MeetingEvent};
@@ -34,6 +34,9 @@ pub(crate) async fn run(asr_mode: crate::modes::AsrMode, port: Option<u16>) -> a
     }
     if let Some(port) = port {
         cfg.server.port = port;
+    }
+    if !cfg.asr.mock {
+        ensure_models(&paths, &cfg).await?;
     }
 
     let actions = load_actions(&paths)?;
@@ -71,6 +74,24 @@ pub(crate) async fn run(asr_mode: crate::modes::AsrMode, port: Option<u16>) -> a
         cfg.server.bind, cfg.server.port
     );
     detector_loop(cfg, paths, actions, captions).await
+}
+
+async fn ensure_models(paths: &AppPaths, cfg: &AppConfig) -> anyhow::Result<()> {
+    let cache = ModelCache::new(&paths.models_dir);
+    let id = ModelId::parse(&cfg.asr.model);
+    if cache.is_ready(&id) {
+        return Ok(());
+    }
+    println!(
+        "TinyASR model `{}` is not in the cache; downloading…",
+        id.as_str()
+    );
+    cache
+        .ensure(&id)
+        .await
+        .with_context(|| format!("download TinyASR model `{}`", id.as_str()))?;
+    println!("TinyASR model `{}` is ready.", id.as_str());
+    Ok(())
 }
 
 /// Print one probe observation.

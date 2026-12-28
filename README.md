@@ -51,8 +51,9 @@ sudo apt-get install -y libasound2-dev libpulse-dev pkg-config \
 
 cargo build --release
 ./target/release/meetcc init
-./target/release/meetcc models download --model en-ru-uk
 ```
+
+The desktop app, daemon, and live caption commands download the configured TinyASR family (`en-ru-uk` by default) on first run when the cache is empty.
 
 `meetcc init` writes:
 
@@ -61,7 +62,7 @@ cargo build --release
 
 ### Model download
 
-TinyASR models live on HuggingFace at [TelegramMessenger/TinyASR](https://huggingface.co/TelegramMessenger/TinyASR):
+TinyASR models live on HuggingFace at [TelegramMessenger/TinyASR](https://huggingface.co/TelegramMessenger/TinyASR). MeetCC downloads the selected family automatically when the app, daemon, or live captions start and the cache is empty. You can still prefetch a family:
 
 ```bash
 meetcc models download --model en-ru-uk   # models/en-ru-uk.tzf.gz
@@ -174,7 +175,7 @@ scripts/package-macos-arm64.sh          # version from Cargo.toml
 scripts/package-macos-arm64.sh 0.1.0    # explicit version
 ```
 
-The script builds `meetcc-gui` and `meetcc`, creates `dist/MeetCC.app`, ad-hoc signs it, and writes `dist/MeetCC-v<version>-macos-arm64.dmg` plus `dist/SHA256SUMS.txt`.
+The script builds `meetcc-gui` and `meetcc`, creates `dist/MeetCC.app` with `assets/AppIcon.icns`, ad-hoc signs it, and writes `dist/MeetCC-v<version>-macos-arm64.dmg` plus `dist/SHA256SUMS.txt`. Rebuild icons with `python3 scripts/generate-icons.py` after changing the logo renderer.
 
 The GitHub Actions template lives at [docs/macos-release-workflow.yml](docs/macos-release-workflow.yml). Copy it to `.github/workflows/macos-release.yml` after the first push if the token used for that push does not include the `workflow` scope.
 
