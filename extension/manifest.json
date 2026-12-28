@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "MeetCC Live Captions",
+  "version": "0.1.0",
+  "description": "Stream tab audio to the local MeetCC daemon and overlay live closed captions on any video.",
+  "permissions": ["tabCapture", "offscreen", "activeTab", "storage"],
+  "host_permissions": ["http://127.0.0.1/*", "ws://127.0.0.1/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "MeetCC"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["overlay.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

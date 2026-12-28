@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>MeetCC</title>
+    <style>
+      body {
+        font: 14px/1.4 system-ui, sans-serif;
+        margin: 12px;
+        width: 240px;
+      }
+      label {
+        display: block;
+        margin-bottom: 8px;
+      }
+      button {
+        width: 100%;
+        margin-top: 6px;
+        padding: 6px 8px;
+      }
+      #status {
+        margin-top: 8px;
+        color: #334;
+      }
+    </style>
+  </head>
+  <body>
+    <strong>MeetCC live captions</strong>
+    <label>
+      Daemon port
+      <input id="port" type="number" value="17890" />
+    </label>
+    <button id="start">Start captions</button>
+    <button id="stop">Stop</button>
+    <button id="notes">Run meeting notes</button>
+    <div id="status"></div>
+    <script src="popup.js"></script>
+  </body>
+</html>

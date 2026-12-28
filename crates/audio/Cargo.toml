@@ -1,0 +1,19 @@
+[package]
+name = "meetcc-audio"
+description = "Audio capture, 16 kHz resampling, WAV recording, and mock sources."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+cpal.workspace = true
+hound.workspace = true
+meetcc-core.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true
